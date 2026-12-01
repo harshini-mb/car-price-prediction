@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AutoWorth AI – Car Price Predictor</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#12141c;--mut:#6a7085;--ac:#6d5efc;--ac2:#18c7e6;--bd:#e3e6f0;--ok:#16a870;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d14;--card:#141826;--tx:#eef0f8;--mut:#8b91a8;--bd:#252b40;--ac:#8b7dff}}
+:root[data-theme="dark"]{--bg:#0b0d14;--card:#141826;--tx:#eef0f8;--mut:#8b91a8;--bd:#252b40;--ac:#8b7dff}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
+.glow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.glow i{position:absolute;width:420px;height:420px;border-radius:50%;filter:blur(90px);opacity:.28;animation:fl 14s ease-in-out infinite alternate}
+.glow i:nth-child(1){background:var(--ac);top:-120px;left:-80px}.glow i:nth-child(2){background:var(--ac2);bottom:-140px;right:-100px;animation-delay:-6s}
+@keyframes fl{to{transform:translate(70px,50px) scale(1.2)}}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:28px 18px 50px}
+.badge{display:inline-flex;gap:8px;align-items:center;font-size:12px;padding:6px 12px;border:1px solid var(--bd);border-radius:99px;background:var(--card);color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:#f5a524;animation:pu 1s infinite}.dot.ok{background:var(--ok);animation:none}
+@keyframes pu{50%{opacity:.3;transform:scale(.7)}}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.05;margin:16px 0 8px;letter-spacing:-.03em}
+h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 5s linear infinite}
+@keyframes sh{to{background-position:200% 0}}
+p.sub{color:var(--mut);margin:0 0 24px;max-width:560px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}@media(max-width:780px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;animation:up .7s both}
+.card:nth-child(2){animation-delay:.12s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;display:flex;justify-content:space-between}
+label b{color:var(--tx);font-weight:600}
+select,input[type=range]{width:100%}
+select{padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:14px}
+input[type=range]{accent-color:var(--ac)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:12px;font-size:15px;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:transform .15s,opacity .3s;position:relative;overflow:hidden}
+button:hover{transform:translateY(-2px)}button:disabled{opacity:.45;cursor:wait;transform:none}
+button.busy::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:sw .9s infinite}
+@keyframes sw{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.k{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.price{font-size:clamp(40px,8vw,60px);font-weight:700;letter-spacing:-.03em;margin:6px 0}
+.range{font-size:13px;color:var(--mut)}
+.bar{height:8px;border-radius:9px;background:var(--bd);margin:14px 0;position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:all 1.1s cubic-bezier(.2,.9,.3,1)}
+.dr{display:grid;grid-template-columns:90px 1fr 56px;gap:8px;align-items:center;font-size:12px;margin:7px 0;color:var(--mut)}
+.dr div{height:6px;background:var(--bd);border-radius:6px;position:relative}
+.dr div i{position:absolute;top:0;bottom:0;border-radius:6px;transition:all 1s}
+.dr em{font-style:normal;text-align:right;color:var(--tx)}
+canvas{width:100%;height:110px;display:block;margin-top:10px}
+.stats{display:flex;gap:18px;font-size:12px;color:var(--mut);margin-top:6px}.stats b{color:var(--tx)}
+.hidden{opacity:0;transform:translateY(10px);pointer-events:none;height:0;overflow:hidden}
+#res{transition:all .6s}
+.note{font-size:11px;color:var(--mut);margin-top:18px}
+.road{position:relative;height:130px;border-radius:18px;overflow:hidden;border:1px solid var(--bd);margin-bottom:16px;background:linear-gradient(var(--card),var(--bg) 70%);animation:up .7s both}
+.city{position:absolute;left:0;right:0;bottom:34px;height:60px;opacity:.35;background:repeating-linear-gradient(90deg,var(--ac) 0 26px,transparent 26px 34px,var(--ac2) 34px 52px,transparent 52px 70px,var(--ac) 70px 90px,transparent 90px 120px);-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);background-size:240px 100%;animation:pan 14s linear infinite}
+.asp{position:absolute;left:0;right:0;bottom:0;height:34px;background:var(--bd)}
+.lane{position:absolute;left:0;right:0;bottom:15px;height:4px;background:repeating-linear-gradient(90deg,var(--mut) 0 30px,transparent 30px 60px);opacity:.6;animation:pan 1.2s linear infinite}
+@keyframes pan{to{background-position-x:-240px}}
+.car{position:absolute;bottom:20px;width:170px;left:-200px;animation:drive 7s linear infinite}
+.car svg{width:100%;display:block;animation:bob .5s ease-in-out infinite alternate;overflow:visible}
+@keyframes drive{to{left:calc(100% + 40px)}}
+@keyframes bob{to{transform:translateY(-2px)}}
+.wh{transform-box:fill-box;transform-origin:center;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.beam{animation:bm 1s ease-in-out infinite alternate}@keyframes bm{to{opacity:.25}}
+.road.rev .car{animation-duration:2.2s}.road.rev .lane{animation-duration:.25s}.road.rev .city{animation-duration:4s}.road.rev .wh{animation-duration:.15s}
+.road.rev .car svg{filter:drop-shadow(0 0 12px var(--ac2))}
+.spd{position:absolute;right:100%;height:2px;width:60px;background:linear-gradient(90deg,transparent,var(--ac2));opacity:0;transition:opacity .3s}
+.road.rev .spd{opacity:.8}
+</style></head><body>
+<div class="glow"><i></i><i></i></div>
+<main>
+<span class="badge"><span class="dot" id="dot"></span><span id="st">Training model…</span></span>
+<h1>AutoWorth <span>AI</span></h1>
+<p class="sub">A regression model that learns used-car depreciation right in your browser, then estimates what your car is worth.</p>
+<div class="road" id="road"><div class="city"></div><div class="asp"></div><div class="lane"></div>
+<div class="car"><i class="spd" style="top:22px"></i><i class="spd" style="top:38px;width:90px"></i><i class="spd" style="top:54px;width:40px"></i>
+<svg viewBox="0 0 200 70"><path d="M8 50V40Q8 34 16 32L44 28L66 10Q70 7 76 7H128Q134 7 138 11L158 30L184 34Q194 36 194 44V50Z" fill="var(--ac)"/><path d="M70 14L53 28H96V12Z M102 12V28H147L132 12Z" fill="var(--ac2)" opacity=".75"/><path class="beam" d="M192 40L240 30V56Z" fill="#ffd84d" opacity=".45"/><circle cx="189" cy="40" r="4" fill="#ffd84d"/><rect x="8" y="40" width="5" height="6" rx="2" fill="#e5484d"/>
+<g><circle cx="46" cy="52" r="14" fill="#10131c"/><g class="wh"><circle cx="46" cy="52" r="8" fill="#aab0c4"/><path d="M46 44V60M38 52H54M40 46L52 58M52 46L40 58" stroke="#10131c" stroke-width="2"/></g>
+<circle cx="150" cy="52" r="14" fill="#10131c"/><g class="wh"><circle cx="150" cy="52" r="8" fill="#aab0c4"/><path d="M150 44V60M142 52H158M144 46L156 58M156 46L144 58" stroke="#10131c" stroke-width="2"/></g></g></svg></div></div>
+<div class="grid">
+<section class="card">
+<div class="k">Car details</div>
+<label>Brand</label><select id="brand"></select>
+<div class="row"><div><label>Fuel</label><select id="fuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option></select></div>
+<div><label>Transmission</label><select id="tr"><option>Manual</option><option>Automatic</option></select></div></div>
+<label>Age <b id="aV">5 yrs</b></label><input type="range" id="age" min="0" max="15" value="5">
+<label>Kilometres driven <b id="kV">50,000 km</b></label><input type="range" id="km" min="0" max="200000" step="2500" value="50000">
+<label>Previous owners <b id="oV">1</b></label><input type="range" id="own" min="1" max="4" value="1">
+<button id="go" disabled>Predict price</button>
+</section>
+<section class="card">
+<div class="k">Model output</div>
+<div id="res" class="hidden">
+<div class="price" id="pr">₹0</div>
+<div class="range" id="rg"></div>
+<div class="bar"><i id="bi"></i></div>
+<div class="k" style="margin-top:16px">What moved the price</div><div id="dr"></div>
+</div>
+<div id="idle" class="range" style="margin:14px 0">Set the details and hit predict.</div>
+<div class="k" style="margin-top:14px">Training loss</div>
+<canvas id="cv" width="600" height="220"></canvas>
+<div class="stats"><span>Epoch <b id="ep">0</b></span><span>Loss <b id="ls">–</b></span><span>R² <b id="r2">–</b></span></div>
+</section></div>
+<p class="note">Trained on 800 synthetic listings generated from a depreciation formula, so prices are illustrative estimates in Indian lakhs, not market quotes.</p>
+</main>
+<script>
+const B=[["Maruti",6],["Hyundai",7],["Tata",7.5],["Honda",9],["Toyota",12],["BMW",35],["Mercedes",40]];
+const F=["Bias","Age","Distance","Diesel","CNG","Electric","Automatic","Owners",...B.slice(1).map(b=>b[0])];
+const $=i=>document.getElementById(i);
+B.forEach(b=>$("brand").add(new Option(b[0])));
+function feat(o){const x=new Array(F.length).fill(0);x[0]=1;x[1]=o.age/15;x[2]=o.km/200000;
+if(o.fuel==1)x[3]=1;if(o.fuel==2)x[4]=1;if(o.fuel==3)x[5]=1;x[6]=o.at;x[7]=(o.own-1)/3;if(o.b>0)x[7+o.b]=1;return x}
+let s=7;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(6.283*rnd());
+const fuelAdj=[0,.06,-.08,.25];
+const X=[],Y=[];
+for(let i=0;i<800;i++){const o={age:Math.floor(rnd()*16),km:rnd()*200000,fuel:Math.floor(rnd()*4),at:rnd()<.35?1:0,own:1+Math.floor(rnd()*4),b:Math.floor(rnd()*7)};
+const age=o.age,km=o.km;
+const y=Math.log(B[o.b][1])-.085*age-.02*(km/10000)+fuelAdj[o.fuel]+.1*o.at-.07*(o.own-1)+.08*gauss();
+X.push(feat(o));Y.push(y)}
+const nTr=640,n=F.length;let w=new Array(n).fill(0);w[0]=Y.slice(0,nTr).reduce((a,b)=>a+b)/nTr;
+const pred=(x,w)=>x.reduce((a,v,i)=>a+v*w[i],0);
+const mse=(a,b)=>{let e=0;for(let i=a;i<b;i++){const d=pred(X[i],w)-Y[i];e+=d*d}return e/(b-a)};
+const cv=$("cv"),cx=cv.getContext("2d");const hist=[];let epoch=0;
+function draw(){const st=getComputedStyle(document.documentElement);const ac=st.getPropertyValue("--ac").trim(),bd=st.getPropertyValue("--bd").trim();
+cx.clearRect(0,0,600,220);cx.strokeStyle=bd;cx.lineWidth=1;for(let i=0;i<4;i++){cx.beginPath();cx.moveTo(0,i*55+5);cx.lineTo(600,i*55+5);cx.stroke()}
+if(hist.length<2)return;const mx=hist[0],N=hist.length;cx.beginPath();cx.lineWidth=3;cx.strokeStyle=ac;
+hist.forEach((v,i)=>{const px=i/(N-1)*600,py=210-(v/mx)*200;i?cx.lineTo(px,py):cx.moveTo(px,py)});cx.stroke()}
+function train(){
+for(let k=0;k<30;k++){const g=new Array(n).fill(0);
+for(let i=0;i<nTr;i++){const e=pred(X[i],w)-Y[i];for(let j=0;j<n;j++)g[j]+=e*X[i][j]}
+for(let j=0;j<n;j++)w[j]-=.55*g[j]/nTr;epoch++}
+const l=mse(0,nTr);hist.push(l);$("ep").textContent=epoch;$("ls").textContent=l.toFixed(4);draw();
+if(epoch<2400)requestAnimationFrame(train);else done()}
+let rmse=.1;
+function done(){const te=mse(nTr,800);rmse=Math.sqrt(te);
+let m=0;for(let i=nTr;i<800;i++)m+=Y[i];m/=800-nTr;let sst=0;for(let i=nTr;i<800;i++)sst+=(Y[i]-m)**2;
+$("r2").textContent=(1-te*(800-nTr)/sst).toFixed(3);
+$("st").textContent="Model ready";$("dot").className="dot ok";$("go").disabled=false}
+requestAnimationFrame(train);
+const fmt=v=>"₹"+v.toFixed(2)+" L";
+function cur(){return{b:$("brand").selectedIndex,fuel:$("fuel").selectedIndex,at:$("tr").selectedIndex,age:+$("age").value,km:+$("km").value,own:+$("own").value}}
+["age","km","own"].forEach(i=>$(i).oninput=()=>{const o=cur();$("aV").textContent=o.age+" yrs";$("kV").textContent=o.km.toLocaleString("en-IN")+" km";$("oV").textContent=o.own});
+$("go").onclick=()=>{const b=$("go");const rd=$("road");rd.classList.add("rev");setTimeout(()=>rd.classList.remove("rev"),2600);b.disabled=true;b.classList.add("busy");b.textContent="Analysing…";
+setTimeout(()=>{b.classList.remove("busy");b.disabled=false;b.textContent="Predict price";show(cur())},1100)};
+function show(o){const x=feat(o),z=pred(x,w),p=Math.exp(z),lo=Math.exp(z-rmse),hi=Math.exp(z+rmse);
+$("idle").style.display="none";$("res").classList.remove("hidden");
+const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-k,3);$("pr").textContent=fmt(p*e);if(k<1)requestAnimationFrame(f)})(t0);
+$("rg").textContent="Likely range "+fmt(lo)+" – "+fmt(hi);
+const bi=$("bi"),mxp=45;bi.style.width="0";bi.style.left="0";
+setTimeout(()=>{bi.style.left=(lo/mxp*100)+"%";bi.style.width=Math.max(3,(hi-lo)/mxp*100)+"%"},50);
+const base=X.reduce((a,r)=>a.map((v,i)=>v+r[i]/X.length),new Array(n).fill(0));
+const grp={Age:[1],Distance:[2],Fuel:[3,4,5],Gearbox:[6],Owners:[7],Brand:[8,9,10,11,12,13]};
+const rows=Object.entries(grp).map(([k,ix])=>[k,ix.reduce((a,i)=>a+w[i]*(x[i]-base[i]),0)]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+const mxd=Math.max(...rows.map(r=>Math.abs(r[1])),.01);
+$("dr").innerHTML=rows.map(([k,v])=>`<div class="dr"><span>${k}</span><div><i data-v="${v}" style="left:50%;width:0;background:${v>=0?"var(--ok)":"#e5484d"}"></i></div><em>${v>=0?"+":""}${((Math.exp(v)-1)*100).toFixed(0)}%</em></div>`).join("");
+setTimeout(()=>document.querySelectorAll("#dr i").forEach(e=>{const v=+e.dataset.v,wd=Math.abs(v)/mxd*50;e.style.width=wd+"%";e.style.left=(v>=0?50:50-wd)+"%"}),60)}
+</script></body></html>
