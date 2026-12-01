@@ -1,4 +1,7 @@
 AutoWorth AI – Car Price Predictor
+
+
+
 Live application: https://car-price-predictionn.vercel.app/
 Project overview
 AutoWorth AI is a browser-based used-car price prediction demonstration. A user selects a car's brand, fuel type and transmission, then enters its age, kilometres driven and number of previous owners. The application estimates an illustrative resale price in Indian lakhs.
